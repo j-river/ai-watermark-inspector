@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Watermark Inspector — Zero-Dependency C2PA, EXIF &amp; IPTC Provenance Lab</title>
+  <meta name="description" content="Open-source zero-dependency JavaScript &amp; CLI toolkit to inspect C2PA Content Credentials, EXIF/XMP/IPTC AI provenance tags, MP4/ID3 containers, and losslessly strip PNG/JPEG/WebP metadata." />
+  <link rel="canonical" href="https://j-river.github.io/ai-watermark-inspector/" />
+  <meta property="og:title" content="AI Watermark Inspector — Open-Source C2PA &amp; EXIF Provenance Lab" />
+  <meta property="og:description" content="Inspect C2PA JUMBF manifests, IPTC AI tags, and MP4/ID3 provenance chunks in your browser or Node.js CLI with zero runtime dependencies." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://j-river.github.io/ai-watermark-inspector/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "ai-watermark-inspector",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Cross-platform (Node.js, Browser)",
+    "license": "https://opensource.org/licenses/MIT",
+    "url": "https://j-river.github.io/ai-watermark-inspector/",
+    "codeRepository": "https://github.com/j-river/ai-watermark-inspector",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #059669;
+      --accent-bg: #ecfdf5;
+      --danger: #be123c;
+      --danger-bg: #fff1f2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 32px 20px 64px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+    .brand { font-weight: 700; font-size: 16px; text-decoration: none; color: var(--text); }
+    .nav { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; }
+    .nav a { color: var(--muted); text-decoration: none; font-weight: 600; }
+    .nav a:hover { color: var(--text); text-decoration: underline; }
+    .badge { display: inline-block; margin-top: 28px; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--accent-bg); color: #065f46; border: 1px solid #a7f3d0; }
+    h1 { margin: 12px 0; font-size: clamp(26px, 4vw, 38px); line-height: 1.2; letter-spacing: -0.02em; }
+    .lead { color: var(--muted); font-size: 16px; max-width: 720px; margin: 0 0 24px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; box-shadow: 0 1px 2px rgba(15,23,42,0.04); margin-top: 20px; }
+    .dropzone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      background: #f8fafc;
+      padding: 32px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .dropzone:hover { border-color: #64748b; background: #f1f5f9; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
+    button, .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      cursor: pointer; text-decoration: none;
+    }
+    button:hover, .btn:hover { border-color: #94a3b8; }
+    .btn-primary { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .btn-primary:hover { background: #1e293b; }
+    .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 16px; }
+    .stat { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; background: #fff; }
+    .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; font-weight: 600; }
+    .stat-val { margin-top: 4px; font-size: 14px; font-weight: 700; }
+    .ok { color: var(--accent); }
+    .warn { color: var(--danger); }
+    .chunks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .chunk { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--border); background: #f8fafc; }
+    .chunk.rem { background: var(--danger-bg); border-color: #fecdd3; color: var(--danger); }
+    pre { background: #0f172a; color: #f8fafc; padding: 16px; border-radius: 12px; overflow-x: auto; font-size: 13px; line-height: 1.5; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; background: #fff; margin-top: 14px; }
+    table { width: 100%; min-width: 600px; border-collapse: collapse; font-size: 13px; text-align: left; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+    th { background: #f8fafc; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; }
+    h2 { margin-top: 40px; font-size: 22px; letter-spacing: -0.01em; }
+    footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+    footer a { color: var(--text); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="https://j-river.github.io/ai-watermark-inspector/">ai-watermark-inspector</a>
+      <nav class="nav">
+        <a href="https://github.com/j-river/ai-watermark-inspector">GitHub Repo</a>
+        <a href="https://github.com/j-river/synthid-remover-mcp">MCP Server</a>
+        <a href="https://synthid-remover.net/synthid-detector">Online Detector</a>
+        <a href="https://synthid-remover.net/">SynthID Remover</a>
+      </nav>
+    </header>
+
+    <span class="badge">MIT Open Source · 0 Runtime Dependencies · 100% Local Browser &amp; Node.js</span>
+    <h1>Binary C2PA, EXIF &amp; IPTC AI Provenance Inspector</h1>
+    <p class="lead">
+      Inspect PNG, JPEG, WebP, MP4/MOV, MP3, and WAV container headers for C2PA JUMBF Content Credentials,
+      EXIF/XMP software claims, and IPTC <code>trainedAlgorithmicMedia</code> tags—and losslessly strip
+      PNG/JPEG/WebP metadata chunks without re-encoding a single pixel.
+    </p>
+
+    <section class="card">
+      <div id="dropzone" class="dropzone">
+        <input id="fileInput" type="file" accept=".png,.jpg,.jpeg,.webp,.mp4,.mov,.mp3,.wav" hidden />
+        <strong>Drop a PNG, JPEG, WebP, MP4, MP3, or WAV file here (or click to browse)</strong>
+        <div style="font-size:12px;color:#64748b;margin-top:6px;">
+          Parsed 100% locally in browser memory via <code>inspectContainer()</code> — zero server uploads.
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="loadC2paSample" type="button">Load Sample PNG (with C2PA + IPTC AI Tags)</button>
+        <button id="loadCleanSample" type="button">Load Clean Sample PNG</button>
+        <a id="downloadCleanBtn" class="btn btn-accent" style="display:none;" download="clean-metadata.png">Download Losslessly Stripped Copy</a>
+      </div>
+
+      <div id="reportArea" style="display:none; margin-top: 18px;">
+        <div id="fileSummary" style="font-size:13px;font-weight:600;color:#334155;"></div>
+        <div class="grid" id="statsGrid"></div>
+        <div style="margin-top:14px;font-size:12px;font-weight:600;color:#475569;">Container Chunks (red = removable metadata):</div>
+        <div class="chunks" id="chunksList"></div>
+        <p style="margin-top:14px;font-size:12px;color:#475569;background:#f8fafc;padding:10px 12px;border-radius:10px;border:1px solid #e2e8f0;">
+          <strong>Scope boundary:</strong> Local byte-stripping removes container headers (C2PA, EXIF, XMP, IPTC),
+          but invisible signal-level watermarks embedded inside image pixels, audio spectrograms, or video frames
+          (such as Google SynthID) survive header stripping. To clean invisible signal watermarks, use
+          <a href="https://synthid-remover.net/">SynthID Remover</a>.
+        </p>
+      </div>
+    </section>
+
+    <h2>3-Layer AI Provenance &amp; Watermark Architecture</h2>
+    <p style="color:var(--muted);font-size:14px;">
+      Modern generative media platforms (Google Gemini, Imagen, Lyria, NotebookLM, Veo 3.1, OpenAI ChatGPT Image, and Adobe Firefly)
+      attach up to three distinct provenance layers. Picking the right tool depends on which layer is present:
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Provenance Layer</th>
+            <th>Where It Lives</th>
+            <th>Survives Screenshot / Re-encode?</th>
+            <th>Tool &amp; Removal Method</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Container Metadata (C2PA / EXIF / IPTC)</strong></td>
+            <td>PNG <code>caBX</code>/<code>iTXt</code>, JPEG <code>APP1</code>/<code>APP11</code>/<code>APP13</code>, WebP <code>EXIF</code>/<code>XMP</code>, MP4 <code>uuid</code> boxes, MP3 <code>ID3v2</code></td>
+            <td>No — stripped by screenshots or byte-level chunk removal</td>
+            <td>
+              <code>ai-watermark-inspector</code> CLI/SDK or
+              <a href="https://synthid-remover.net/c2pa-metadata-remover">Free C2PA &amp; EXIF Metadata Remover</a>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>2. Visible Corner Overlay</strong></td>
+            <td>Semi-transparent alpha-composited star/logo in bottom-right corner pixels (e.g. Google Gemini images)</td>
+            <td>Yes — baked into visible corner pixels</td>
+            <td>
+              <code>invertAlphaBlendRgba()</code> or
+              <a href="https://synthid-remover.net/gemini-watermark-remover">Free Gemini Watermark Remover</a>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>3. Invisible Signal Watermark (SynthID)</strong></td>
+            <td>Imperceptible frequency/latent modulation across full image pixels, 2D audio spectrograms, and 3D video frames</td>
+            <td><strong>Yes</strong> — survives screenshots, 30% crops, JPEG compression, and MP4/MP3 re-encoding</td>
+            <td>
+              Verify via <a href="https://synthid-remover.net/synthid-detector">Free SynthID &amp; C2PA Detector</a> ·
+              Clean images at <a href="https://synthid-remover.net/">SynthID Remover</a>,
+              audio at <a href="https://synthid-remover.net/audio-synthid-remover">Audio SynthID Remover</a>,
+              or video at <a href="https://synthid-remover.net/video-synthid-remover">Video SynthID Remover</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Quick Start (CLI &amp; ES Module)</h2>
+    <pre><code>git clone https://github.com/j-river/ai-watermark-inspector.git
+cd ai-watermark-inspector
+npm test
+
+# Inspect C2PA, EXIF, XMP &amp; IPTC AI provenance chunks
+node src/cli.js inspect samples/c2pa-demo.png
+
+# Losslessly strip metadata to a new file (zero pixel re-encoding)
+node src/cli.js strip samples/c2pa-demo.png --out cleaned.png</code></pre>
+
+    <p style="font-size:14px;color:var(--muted);">
+      Using Claude Desktop, Cursor, Windsurf, or Antigravity? Pair this library with
+      <a href="https://github.com/j-river/synthid-remover-mcp">synthid-remover-mcp</a> for local stdio MCP inspection,
+      and read the empirical deep-dives in the
+      <a href="https://synthid-remover.net/guides">SynthID &amp; C2PA Technical Guides</a>.
+    </p>
+
+    <footer>
+      MIT Licensed open-source companion resource by <a href="https://github.com/j-river">j-river</a> for
+      <a href="https://synthid-remover.net/">SynthID Remover</a>. Independent engineering project; not affiliated with Google LLC, OpenAI, or C2PA.
+    </footer>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
