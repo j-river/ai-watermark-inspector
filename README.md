@@ -4,7 +4,7 @@ Inspect C2PA Content Credentials (`JUMBF` / `caBX` / `APP11` / MP4 `uuid`), EXIF
 
 Runs identically in **Node.js (>=22)** and **modern browsers** with **zero runtime dependencies**.
 
-**[Live Browser Provenance Lab](https://j-river.github.io/ai-watermark-inspector/)** · [3-Layer Watermark Reference](docs/provenance-layers.md) · [Sample Fixtures](samples/)
+**[Live Browser Provenance Lab](https://j-river.github.io/ai-watermark-inspector/)** · **[Read the Docs Manual](https://ai-watermark-inspector.readthedocs.io/)** · [3-Layer Watermark Reference](docs/provenance-layers.md) · [Sample Fixtures](samples/)
 
 Using an AI coding assistant (Claude Desktop, Cursor, Windsurf, Antigravity)? Pair this library with **[synthid-remover-mcp](https://github.com/j-river/synthid-remover-mcp)** for local stdio MCP inspection and lossless header cleaning.
 
